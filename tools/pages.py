@@ -7,13 +7,13 @@ GH_ICON = icon("github")
 
 
 def shot(name, alt, w, h, eager=False, small=None):
-    """A screenshot in a window frame, with dark and light variants."""
+    """A PadVibe 2.0 preview screenshot in a window frame, with dark and light variants and a caption."""
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
-    out = ['<div class="window"><div class="window-bar"><i></i><i></i><i></i><span>PadVibe</span></div>']
+    out = ['<div class="window"><div class="window-bar"><i></i><i></i><i></i><span>PadVibe 2.0 preview</span></div>']
     for theme in ("dark", "light"):
-        extra = f' srcset="/assets/img/app-{name}-{theme}-720.webp 720w, /assets/img/app-{name}-{theme}.webp {w}w" sizes="(max-width: 760px) 100vw, {w}px"' if small else ""
-        out.append(f'<img class="shot-{theme}" src="/assets/img/app-{name}-{theme}.webp"{extra} width="{w}" height="{h}" alt="{esc(alt)}" {load}>')
-    out.append("</div>")
+        extra = f' srcset="/assets/screenshots/v2-{name}-{theme}-720.webp 720w, /assets/screenshots/v2-{name}-{theme}.webp {w}w" sizes="(max-width: 760px) 100vw, {w}px"' if small else ""
+        out.append(f'<img class="shot-{theme}" src="/assets/screenshots/v2-{name}-{theme}.webp"{extra} width="{w}" height="{h}" alt="{esc(alt)}" {load}>')
+    out.append('</div><p class="shot-cap">PadVibe 2.0 preview. Not released yet: the download is still 1.10, which looks different.</p>')
     return "".join(out)
 
 
@@ -47,6 +47,22 @@ PADS = [
     ("Buzzer", "buzzer", "a", 0.6), ("Laser", "laser", "s", 0.35), ("Chime", "arp", "d", 0.6), ("Drumroll", "roll", "f", 0.9),
 ]
 
+PAD_HUES = [262, 200, 150, 28, 340, 48, 180, 300, 10, 120, 225, 70]  # the app's pad palette, shown as a dot and waveform tint
+
+
+def wave(i):
+    """A deterministic decorative waveform for a demo pad (the real app draws the file's own)."""
+    import math
+    import random
+    r = random.Random(i * 11 + 5)
+    bars = []
+    for n in range(26):
+        env = 0.35 + 0.65 * abs(math.sin((n + i) / 4.0))
+        hgt = max(1.0, 7.0 * env * (0.45 + 0.55 * r.random()))
+        bars.append(f"M{n * 2 + 1} {8 - hgt:.1f}v{2 * hgt:.1f}")
+    return f'<svg class="wf" viewBox="0 0 52 16" preserveAspectRatio="none" aria-hidden="true"><path d="{"".join(bars)}"/></svg>'
+
+
 HOME_FAQ = [
     ("What is PadVibe?", "PadVibe is a free desktop soundboard. You drop audio files onto pads, then play them with a click, a keyboard key, a MIDI controller or a URL. It is built for podcasters, streamers and live shows."),
     ("Is PadVibe free?", "Yes. PadVibe is free to download and use, with no account, subscription or ads. The source code is public on GitHub."),
@@ -55,14 +71,25 @@ HOME_FAQ = [
     ("Does it work with MIDI controllers?", "Yes. Use MIDI learn to map any pad or mixer fader to any MIDI note or control change. It was built with RODECaster Pro pads in mind, and it also understands program change messages."),
     ("Can I send sound to OBS, Zoom or my mixer?", "Each pad can use its own output device, and on multi-channel interfaces its own channels. To send PadVibe into another app, choose a virtual audio device such as BlackHole on macOS or VB-Cable on Windows as the output and capture that in the other app."),
     ("How fast is it?", "Audio is decoded once and then played from memory, so a pad starts as soon as you hit it. Output latency is typically 20 to 60 milliseconds, depending on your audio interface."),
+    ("Is there a new version coming?", "Yes. PadVibe 2.0 is a full rewrite as one native app, built with Tauri 2 and Rust. It is a preview and is not released yet: the download is still 1.10. Your pads, banks, faders, settings and sample library will carry over automatically, and per-pad audio device choices have to be selected once again. See the <a href=\"/changelog/\">changelog</a>."),
     ("Does it record or collect my data?", "No. PadVibe only plays audio. It has no account system and no analytics. Your sounds and settings stay on your computer. See the <a href=\"/privacy/\">privacy page</a>."),
+]
+
+
+V2_CARDS = [
+    ("zap", COLORS[2], "One native app", "Rebuilt in Rust with Tauri 2. There is no helper process, so it starts faster."),
+    ("meter", COLORS[7], "A real-time-safe engine", "One mixer stream per output device, true master-bus meters and a soft limiter."),
+    ("sliders", COLORS[4], "Analog-style faders", "Audio-taper faders with smooth level changes, even when driven by MIDI. Pad volume, mixer and master all follow fader positions."),
+    ("filter", COLORS[1], "Filters on every pad", "Add a low-pass or high-pass filter to any pad."),
+    ("plus", COLORS[5], "Add and remove pads", "A + Add pad tile in the Foreground and Background sections, and right-click quick options for transport, loop, volume, fader and rename."),
+    ("type", COLORS[3], "Names in any script", "Malayalam, Hindi, Arabic and emoji names render correctly on pads, tabs and faders."),
 ]
 
 
 def home():
     pads = "".join(
-        f'<button class="pad" type="button" style="background:{COLORS[i % len(COLORS)]}" data-sound="{snd}" data-key="{key}" data-dur="{dur}" aria-label="{label} (key {key.upper()})">'
-        f'<kbd>{key.upper()}</kbd><span>{label}</span><i class="bar"></i></button>'
+        f'<button class="pad" type="button" style="--h:{PAD_HUES[i % len(PAD_HUES)]}" data-sound="{snd}" data-key="{key}" data-dur="{dur}" aria-label="{label} (key {key.upper()})">'
+        f'<span class="top"><i class="dot"></i><span class="nm">{label}</span><kbd>{key.upper()}</kbd></span>{wave(i)}<i class="bar"><b></b></i></button>'
         for i, (label, snd, key, dur) in enumerate(PADS))
     features = [
         ("zap", COLORS[2], "Instant playback", "Audio is decoded once and played from memory, so a pad fires the moment you hit it. Loop, restart and seek any pad."),
@@ -74,6 +101,8 @@ def home():
     ]
     feat_html = "".join(
         f'<div class="card hover">{ico(i, c)}<h3>{t}</h3><p>{d}</p></div>' for i, c, t, d in features)
+    v2_html = "".join(
+        f'<div class="card">{ico(i, c)}<h3>{t}</h3><p>{d}</p></div>' for i, c, t, d in V2_CARDS)
     cases = [
         ("mic", COLORS[2], "Podcasting", "Intros, outros, stingers and beds, one tap away while you talk.", "/use-cases/podcasting/"),
         ("stream", COLORS[5], "Streaming", "Sound effects and alerts from a key, a MIDI pad or a URL.", "/use-cases/streaming/"),
@@ -94,6 +123,7 @@ def home():
 <a class="btn btn-lg" href="{REPO}" rel="noopener">{GH_ICON} View on GitHub</a>
 </div>
 <p class="fine">macOS, Windows and Linux &middot; No account &middot; MP3, WAV, OGG and FLAC</p>
+<p class="fine">PadVibe 2.0 is in preview. <a href="#v2">See what is coming</a>.</p>
 </div>
 <div class="padbox" role="group" aria-label="Try the pads">
 <div class="padbox-head"><strong>Try it</strong><span>Click the pads, or press the keys shown</span></div>
@@ -101,7 +131,7 @@ def home():
 <p class="pad-note">These sounds are synthesized in your browser. In PadVibe you play your own files.</p>
 </div>
 </div>
-<div class="hero-shot">{shot("home", "PadVibe main window: a grid of colourful sound pads with waveforms, a mixer with faders, master level meters and a countdown timer", 1440, 900, eager=True, small=True)}</div>
+<div class="hero-shot">{shot("home", "PadVibe 2.0 preview main window: flat graphite pad tiles with a colour dot, waveform and thin seek bar, a mixer with faders and level meters, and a status bar with the remaining time and a Stop all button", 1280, 820, eager=True, small=True)}</div>
 </div></section>
 
 <section class="section"><div class="container">
@@ -121,17 +151,24 @@ def home():
 <p style="margin-top:28px"><a class="btn" href="/features/">See all features &rarr;</a></p>
 </div></section>
 
+<section class="section v2" id="v2"><div class="container">
+<div class="section-head"><span class="eyebrow">2.0 preview <span class="tag">Not released yet</span></span><h2>What is coming in PadVibe 2.0</h2>
+<p>PadVibe 2.0 is a full rewrite as one native app. The download is still 1.10 until 2.0 ships. Everything below is in the preview you can see in the screenshots on this site.</p></div>
+<div class="grid g3">{v2_html}</div>
+<p class="fine" style="margin-top:20px">Your pads, banks, faders, settings and sample library carry over automatically. Per-pad audio device choices have to be selected once again. 2.0 is planned for Mac (Intel and Apple Silicon), Windows and Linux, and stays free and open source. <a href="/changelog/#v2-0-0">Read the 2.0 notes</a>.</p>
+</div></section>
+
 <section class="section"><div class="container">
 <div class="split">
 <div><span class="eyebrow">Set up in seconds</span><h2>Drop a file on a pad. That is the whole setup.</h2>
 <p style="color:var(--muted)">Each pad has a name, a colour, a loop switch and its own volume. Open <strong>Pad settings</strong> to set a keyboard key, learn a MIDI control, pick an output device or link the pad to a fader. Everything for one pad lives in one place.</p>
 <ul class="checks"><li><strong>Drag and drop</strong> files straight onto pads, or pick several at once.</li><li><strong>Keyboard keys and MIDI</strong> for hands-free triggering.</li><li><strong>Tabs</strong> keep a whole show organised: one bank per scene or episode.</li><li><strong>Background pads</strong> stay out of the API and the countdown, ideal for long beds.</li></ul></div>
-<div>{shot("pad-settings", "PadVibe pad settings dialog with Playback, Triggers and Output tabs showing keyboard key and MIDI control assignment", 640, 470)}</div>
+<div>{shot("pad-settings", "PadVibe 2.0 preview pad settings dialog with Playback, Triggers and Output tabs, showing volume, loop, background pad, mixer fader and a low-pass and high-pass filter", 602, 700)}</div>
 </div></div></section>
 
 <section class="section alt"><div class="container">
 <div class="split rev">
-<div>{shot("settings", "PadVibe settings screen listing MIDI input devices with Connect buttons", 1100, 760)}</div>
+<div>{shot("settings", "PadVibe 2.0 preview Settings dialog on the Integrations page, showing the local API address, the webhook URL field and the OBS timer overlay URL", 942, 702)}</div>
 <div><span class="eyebrow">Designed to stay out of the way</span><h2>A clear interface, in light or dark.</h2>
 <p style="color:var(--muted)">Settings are grouped into General, Audio, MIDI, Integrations and Diagnostics. The layout adapts from a small window to a full screen, and the theme follows your system or your choice.</p>
 <ul class="checks"><li>Responsive layout that rearranges as the window changes size.</li><li>A built-in <strong>Diagnostics</strong> view shows the audio engine status and where the logs are.</li><li>The audio engine restarts itself if it ever stops responding.</li></ul></div>
@@ -190,17 +227,29 @@ def features():
 <section class="page-hero"><div class="container">{crumbs(("Home", "/"), ("Features", None))}
 <h1>Features</h1>
 <p class="lead">PadVibe is a pad-based soundboard with the controls live audio work needs: fast playback, hardware control, routing and an API.</p></div></section>
+<section class="section" style="padding-bottom:0"><div class="narrow"><div class="callout warn"><strong>PadVibe 2.0 is in preview.</strong> It is not released yet and the download is still 1.10. The screenshots on this site show the 2.0 preview. The 2.0 changes are listed first; the rest of this page covers the features of the current release that carry over.</div></div></section>
+{block("2.0 preview", "What is coming in PadVibe 2.0", "A full rewrite as one native app, with the same pads, banks, MIDI mapping and local API. Your pads, banks, faders, settings and sample library carry over automatically. Per-pad audio device choices have to be selected once again.", [
+        "<strong>One native app</strong> built with Tauri 2 and Rust: no helper process, and a faster start.",
+        "<strong>A real-time-safe audio engine</strong> with one mixer stream per output device, true master-bus meters and a soft limiter.",
+        "<strong>Analog-style faders</strong>: audio taper and smooth level changes, even when driven by MIDI. Pad volume, mixer faders and master all follow fader positions.",
+        "<strong>Per-pad low-pass and high-pass filters.</strong>",
+        "<strong>Add and remove pads</strong> with a + Add pad tile in the Foreground and Background sections.",
+        "<strong>Right-click quick options</strong> on any pad: transport, loop, background, volume, mixer fader, rename and pad settings.",
+        "<strong>A thin seek bar</strong> along the bottom edge of each pad: click or drag to seek.",
+        "<strong>An always-on-top timer window</strong>, alongside the OBS timer overlay page.",
+        "<strong>Names in any script</strong>: Malayalam, Hindi, Arabic and emoji render correctly.",
+        "<strong>MIDI learn</strong> keeps the RODECaster Pro trigger scheme, and the local HTTP API and webhook carry over."], shot("pad-menu", "PadVibe 2.0 preview pad right-click menu listing Play, Restart, Stop, Loop, Background pad, a Volume slider, Mixer fader, Replace file, Rename, Pad settings, Remove pad and Clear pad", 580, 490))}
 {block("Playback", "Fast, predictable playback", "Each file is decoded once and kept in memory, so triggering a pad does not wait on disk or on decoding. Playback and the waveform share the same decoded audio.", [
         "<strong>Play, pause, resume, loop and seek</strong> on every pad, with a short fade-in that avoids clicks.",
         "<strong>Per-pad volume</strong> and a <strong>master volume</strong>, with a soft limiter on the master bus.",
         "<strong>Waveforms</strong> drawn on every pad, so you can see where you are.",
         "<strong>MP3, WAV, OGG and FLAC</strong>, including very long files, which stream from disk.",
-        "Stops are immediate and the audio engine stays responsive when you hit pads quickly."], shot("home", "PadVibe pad grid with waveforms and a playing pad", 1440, 900, small=True))}
+        "Stops are immediate and the audio engine stays responsive when you hit pads quickly."], shot("home", "PadVibe 2.0 preview pad grid with waveforms and one pad playing in green, with a seek bar along the bottom of each tile", 1280, 820, small=True))}
 {block("Control", "Play it however your hands prefer", "Pads respond to the mouse, the keyboard and MIDI. Everything for a pad is in a single Pad settings dialog with three tabs: Playback, Triggers and Output.", [
         "<strong>Keyboard keys</strong>: press the key to play, hold Shift to stop.",
         "<strong>MIDI learn</strong>: press Learn, then hit a pad or button on your controller. Notes, control changes and program change messages all work.",
         "<strong>RODECaster Pro support</strong>: channel-aware trigger IDs, so pads on different MIDI channels stay separate.",
-        "<strong>Mixer faders</strong>: create faders, link groups of pads to them, and map each to a hardware slider."], shot("pad-settings", "Pad settings dialog, Triggers tab", 640, 470), rev=True)}
+        "<strong>Mixer faders</strong>: create faders, link groups of pads to them, and map each to a hardware slider."], shot("pad-settings", "PadVibe 2.0 preview pad settings dialog with Playback, Triggers and Output tabs", 602, 700), rev=True)}
 {block("Routing", "Send each pad where it belongs", "Choose an output device for the whole app, then override it per pad. On a multi-channel interface you can pick the exact output channels for each pad.", [
         "<strong>Per-pad output device</strong>: effects to the monitors, music to the stream.",
         "<strong>Channel mapping</strong> for interfaces with more than two outputs.",
@@ -218,7 +267,7 @@ def features():
         "<strong>Webhook</strong>: PadVibe posts its full state as JSON to a URL you choose, about once a second.",
         "<strong>Timer overlay</strong>: a ready-made page for an OBS Browser Source, fed by a WebSocket.",
         "Works with anything that can open a URL, including automation tools and button decks."])}
-{block("Reliability", "An engine that looks after itself", "PadVibe runs its audio and MIDI in a separate background process, so a problem there cannot freeze the interface.", [
+{block("Reliability", "An engine that looks after itself", "PadVibe 1.10 runs its audio and MIDI in a separate background process, so a problem there cannot freeze the interface. PadVibe 2.0 removes the helper process and builds the same protection into one app.", [
         "If the audio engine stops responding, PadVibe restarts it and reconnects automatically.",
         "Detailed logs are written for every launch, with crash dumps, so problems are easy to diagnose.",
         "Your files are copied into PadVibe's own library: moving or renaming the original never breaks a pad. Clearing a pad cleans up its copy.",
@@ -258,7 +307,7 @@ def usecase(slug, title, seo_title, desc, h1, lead, why, steps, tips, faq_items,
 <div class="cta-row"><a class="btn btn-primary btn-lg" href="/download/">{DL_ICON} Download PadVibe</a><a class="btn btn-lg" href="/features/">See all features</a></div></div></section>
 <section class="section"><div class="container"><div class="split">
 <div class="prose">{why_html}{note_html}</div>
-<div>{shot("home", f"PadVibe pad grid set up for {title.lower()}", 1440, 900, small=True)}</div></div></div></section>
+<div>{shot("home", f"PadVibe 2.0 preview pad grid set up for {title.lower()}", 1280, 820, small=True)}</div></div></div></section>
 <section class="section alt"><div class="container"><div class="section-head"><span class="eyebrow">Set up</span><h2>A working setup in five minutes</h2></div>
 <div class="steps">{steps_html}</div></div></section>
 <section class="section"><div class="narrow prose"><h2>Tips from the way PadVibe works</h2><ul>{tips_html}</ul></div></section>
@@ -458,7 +507,9 @@ curl http://localhost:9696/stop_all</code></pre></div>
 <p>Add a <strong>Browser Source</strong> and use this URL. Adjust the look with query parameters.</p>
 <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>http://localhost:9696/overlay/timer?size=120&amp;color=ffffff&amp;bg=transparent</code></pre></div>
 <h2>Under the hood</h2>
-<p>PadVibe is a Flutter app. Audio and MIDI run in a separate Python process that the app starts and supervises, and the two talk over a local WebSocket. The code is on <a href="{REPO}" rel="noopener">GitHub</a>. Bug reports and pull requests are welcome.</p>
+<p>PadVibe 1.10 is a Flutter app. Audio and MIDI run in a separate Python process that the app starts and supervises, and the two talk over a local WebSocket. The code is on <a href="{REPO}" rel="noopener">GitHub</a>. Bug reports and pull requests are welcome.</p>
+<h2>What changes in 2.0</h2>
+<p>PadVibe 2.0 is in preview and not released yet. It is a single native app (Tauri 2 and Rust) with no helper process. The endpoints, the webhook and the timer socket stay the same, with two differences to know about. Volumes are fader positions with an audio taper, so <code>0.5</code> is quieter than it was in 1.10 (about -18 dB, where a linear 0.5 is about -6 dB). Out-of-range indexes return a <code>400</code> error, and a paused pad reports <code>paused</code>.</p>
 </div></section>{cta_band("Build something with it", "Found something missing from the API? Open an issue and tell us what you are building.")}'''
     return page("/developers/", "PadVibe Local API: Control Your Soundboard Over HTTP",
                 "Documentation for PadVibe's local HTTP API, webhook, WebSocket timer and OBS timer overlay. Trigger pads and read state from any tool.",
@@ -469,6 +520,22 @@ curl http://localhost:9696/stop_all</code></pre></div>
 # ── Changelog ───────────────────────────────────────────────────────────────
 
 RELEASES = [
+    ("2.0.0 (preview)", "Coming soon", [
+        "Preview: 2.0 is not released yet and the download is still 1.10. These notes will be updated when it ships.",
+        "A full rewrite as one native app (Tauri 2 and Rust). There is no helper process, and it starts faster.",
+        "A real-time-safe audio engine with one mixer stream per output device, true master-bus meters and a soft limiter. Many pads playing at once may limit differently from 1.10.",
+        "Analog-style faders: audio taper and smooth level changes, even when driven by MIDI. Pad volume, mixer faders and master all follow fader positions. Existing volumes are converted so pads keep the loudness they had.",
+        "Per-pad low-pass and high-pass filters.",
+        "Add and remove pads, with a + Add pad tile in the Foreground and Background sections.",
+        "Right-click quick options on a pad: play, restart, stop, loop, background, volume, mixer fader, replace file, rename, pad settings, remove and clear.",
+        "A thin seek bar along the bottom of each pad.",
+        "An always-on-top timer window, alongside the OBS timer overlay page.",
+        "Pad, tab and fader names in any script: Malayalam, Hindi, Arabic and emoji render correctly.",
+        "MIDI devices appear without pressing Refresh, and the selected device reconnects at startup. MIDI learn keeps the RODECaster Pro trigger scheme.",
+        "The local HTTP API and webhook stay the same, apart from volumes now being fader positions, out-of-range indexes returning an error and paused pads reporting <code>paused</code>.",
+        "Builds for macOS (Apple Silicon and Intel), Windows and Linux. Free and open source.",
+        "Upgrading: your pads, banks, faders, settings and sample library carry over automatically, and the database is backed up first. Per-pad audio device choices have to be selected once again.",
+    ]),
     ("1.10.1", "2026-10-17", [
         "Fixed: Settings showed a wrong local API address (<code>/api/v1/state</code>). It now shows the working <code>/state</code> endpoint.",
     ]),
@@ -491,7 +558,7 @@ RELEASES = [
 
 def changelog():
     sections = "".join(
-        f'<section class="card" style="margin-bottom:16px"><h2 style="font-size:1.4rem">{v} <span class="fine" style="font-size:0.9rem;font-weight:500">{d}</span></h2><ul class="checks">'
+        f'<section class="card" id="v{v.split()[0].replace(".", "-")}" style="margin-bottom:16px"><h2 style="font-size:1.4rem">{v} <span class="fine" style="font-size:0.9rem;font-weight:500">{d}</span></h2><ul class="checks">'
         + "".join(f"<li>{i}</li>" for i in items) + "</ul></section>" for v, d, items in RELEASES)
     body = f'''<section class="page-hero"><div class="container">{crumbs(("Home", "/"), ("Changelog", None))}
 <h1>Changelog</h1><p class="lead">What changed in each release. Full notes and downloads are on <a href="{REPO}/releases" rel="noopener">GitHub Releases</a>.</p></div></section>

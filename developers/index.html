@@ -28,8 +28,8 @@
 <meta name="twitter:description" content="Documentation for PadVibe&#x27;s local HTTP API, webhook, WebSocket timer and OBS timer overlay. Trigger pads and read state from any tool.">
 <meta name="twitter:image" content="https://padvibe.pro26.in/assets/og/developers.png">
 <script>(function(){var t=null;try{t=localStorage.getItem('pv-theme')}catch(e){}if(!t){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-theme',t)})()</script>
-<link rel="preload" href="/assets/site.dc52f754ee.css" as="style">
-<link rel="stylesheet" href="/assets/site.dc52f754ee.css">
+<link rel="preload" href="/assets/site.20c46d5f3f.css" as="style">
+<link rel="stylesheet" href="/assets/site.20c46d5f3f.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://padvibe.pro26.in/"},{"@type":"ListItem","position":2,"name":"Developers","item":"https://padvibe.pro26.in/developers/"}]}</script>
 </head>
 <body>
@@ -93,7 +93,9 @@ curl http://localhost:9696/stop_all</code></pre></div>
 <p>Add a <strong>Browser Source</strong> and use this URL. Adjust the look with query parameters.</p>
 <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>http://localhost:9696/overlay/timer?size=120&amp;color=ffffff&amp;bg=transparent</code></pre></div>
 <h2>Under the hood</h2>
-<p>PadVibe is a Flutter app. Audio and MIDI run in a separate Python process that the app starts and supervises, and the two talk over a local WebSocket. The code is on <a href="https://github.com/shabeer-wms/padvibe" rel="noopener">GitHub</a>. Bug reports and pull requests are welcome.</p>
+<p>PadVibe 1.10 is a Flutter app. Audio and MIDI run in a separate Python process that the app starts and supervises, and the two talk over a local WebSocket. The code is on <a href="https://github.com/shabeer-wms/padvibe" rel="noopener">GitHub</a>. Bug reports and pull requests are welcome.</p>
+<h2>What changes in 2.0</h2>
+<p>PadVibe 2.0 is in preview and not released yet. It is a single native app (Tauri 2 and Rust) with no helper process. The endpoints, the webhook and the timer socket stay the same, with two differences to know about. Volumes are fader positions with an audio taper, so <code>0.5</code> is quieter than it was in 1.10 (about -18 dB, where a linear 0.5 is about -6 dB). Out-of-range indexes return a <code>400</code> error, and a paused pad reports <code>paused</code>.</p>
 </div></section><section class="section"><div class="container"><div class="cta-band">
 <h2>Build something with it</h2><p>Found something missing from the API? Open an issue and tell us what you are building.</p>
 <div class="cta-row"><a class="btn btn-primary btn-lg" href="/download/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg> Download PadVibe</a><a class="btn btn-lg" href="https://github.com/shabeer-wms/padvibe" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg> Star on GitHub</a></div>
