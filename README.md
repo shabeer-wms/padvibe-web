@@ -15,6 +15,7 @@ python3 -m http.server 8000   # preview at http://localhost:8000
 | `tools/layout.py` | Shared head (SEO tags), header, footer, structured data. `BASE` is the site's domain |
 | `src/site.css`, `src/site.js` | Styles and scripts. The build hashes them into `assets/site.<hash>.css/js` |
 | `tools/make_assets.py` | Builds images and social cards from app screenshots and the logo |
+| `assets/screenshots/` | PadVibe 2.0 preview screenshots shown on the site (WebP, dark and light), captured from the 2.0 UI demo at 1280x820. Replace them on release day |
 | `marketing/` | Launch copy, ad copy and SEO checklist (not published) |
 
 After a release: update `RELEASES` in `tools/pages.py` and the announcement in `tools/layout.py`, rebuild, push. The download page reads the latest version from GitHub at runtime.
