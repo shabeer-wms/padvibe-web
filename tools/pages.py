@@ -415,7 +415,7 @@ def download():
 <section class="section" style="padding-top:20px"><div class="container">{cards}
 <p class="fine" style="margin-top:16px">All downloads come from <a href="{REPO}/releases/latest" rel="noopener">GitHub Releases</a>. Each release lists what changed.</p></div></section>
 
-<section class="section" style="padding-top:0"><div class="narrow"><div class="callout warn"><strong>Try the 2.0 preview (for testers).</strong> PadVibe 2.0 is not released yet and has had little testing on real hardware, so do not rely on it for a live show. The preview is on its own GitHub page, with Windows files today: <a href="{REPO}/releases/tag/v2.0.0-preview.4" rel="noopener">PadVibe 2.0 preview 4</a>. On Windows it offers WASAPI or ASIO audio drivers; ASIO is new and may crash. It is unsigned, so Windows will warn you. The stable download above stays 1.10.</div></div></section>
+<section class="section" style="padding-top:0"><div class="narrow"><div class="callout warn"><strong>Try the 2.0 preview (for testers).</strong> PadVibe 2.0 is not released yet and has had little testing on real hardware, so do not rely on it for a live show. The preview is on its own GitHub page, with Windows and Mac files: <a href="{REPO}/releases/tag/v2.0.0-preview.4" rel="noopener">PadVibe 2.0 preview 4</a>. On Windows it offers WASAPI or ASIO audio drivers; ASIO is new and may crash. It is unsigned, so Windows will warn you. The stable download above stays 1.10.</div></div></section>
 
 <section class="section alt"><div class="narrow prose">
 <h2>Install on macOS with Homebrew</h2>
