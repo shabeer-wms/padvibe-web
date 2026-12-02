@@ -254,6 +254,7 @@ def features():
         "<strong>Per-pad output device</strong>: effects to the monitors, music to the stream.",
         "<strong>Channel mapping</strong> for interfaces with more than two outputs.",
         "<strong>Virtual devices</strong> such as BlackHole or VB-Cable let you feed PadVibe into OBS, Zoom or a DAW.",
+        "<strong>WASAPI or ASIO on Windows</strong> in the 2.0 preview: pick the driver in Settings. ASIO uses one device for both input and output and is still being tested.",
         "If a device changes while the app is open, PadVibe re-resolves it and falls back to your system default instead of going silent."])}
 {block("Broadcast", "Go on air straight from PadVibe", "PadVibe 2.0 can mix pads, music decks and live inputs into one on-air Program mix and stream it to your station server. No separate encoder or audio router is needed. This is part of the preview and has not been tested on every server.", [
         "<strong>Streams to LibreTime, AirTime and Icecast</strong> as MP3 or Ogg Opus, with presets for the LibreTime main and show inputs. The stream password is kept in your system keychain.",
@@ -413,6 +414,8 @@ def download():
 <p class="lead">Free for macOS, Windows and Linux. Current release: <strong data-version>see releases</strong>.</p></div></section>
 <section class="section" style="padding-top:20px"><div class="container">{cards}
 <p class="fine" style="margin-top:16px">All downloads come from <a href="{REPO}/releases/latest" rel="noopener">GitHub Releases</a>. Each release lists what changed.</p></div></section>
+
+<section class="section" style="padding-top:0"><div class="narrow"><div class="callout warn"><strong>Try the 2.0 preview (for testers).</strong> PadVibe 2.0 is not released yet and has had little testing on real hardware, so do not rely on it for a live show. The preview is on its own GitHub page, with Windows files today: <a href="{REPO}/releases/tag/v2.0.0-preview.4" rel="noopener">PadVibe 2.0 preview 4</a>. On Windows it offers WASAPI or ASIO audio drivers; ASIO is new and may crash. It is unsigned, so Windows will warn you. The stable download above stays 1.10.</div></div></section>
 
 <section class="section alt"><div class="narrow prose">
 <h2>Install on macOS with Homebrew</h2>
