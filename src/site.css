@@ -148,7 +148,9 @@ kbd { font-size: 0.85em; background: var(--card-2); border: 1px solid var(--bord
 :root[data-theme="light"] .shot-dark { display: none; }
 :root[data-theme="light"] .shot-light { display: block; }
 .hero-shot { margin-top: 56px; }
-.shot-cap { margin: 10px 2px 0; font-size: 0.82rem; color: var(--faint); }
+.shot-cap { margin: 10px 2px 0; font-size: 0.82rem; color: var(--muted); }
+.fine.note { color: var(--muted); }
+.fine.note a { color: var(--accent); }
 .section.v2 { background: radial-gradient(ellipse at 15% 0%, var(--glow-a), transparent 55%), var(--bg); border-block: 1px solid var(--border); }
 .eyebrow .tag { margin-left: 0; text-transform: none; letter-spacing: 0; }
 

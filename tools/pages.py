@@ -77,7 +77,7 @@ HOME_FAQ = [
 
 
 V2_CARDS = [
-    ("zap", COLORS[2], "One native app", "Rebuilt in Rust with Tauri 2. There is no helper process, so it starts faster."),
+    ("zap", COLORS[2], "One native app", "Rebuilt in Rust with Tauri 2. There is no helper process, and it starts in well under a second."),
     ("meter", COLORS[7], "A real-time-safe engine", "One mixer stream per output device, true master-bus meters and a soft limiter."),
     ("sliders", COLORS[4], "Analog-style faders", "Audio-taper faders with smooth level changes, even when driven by MIDI. Pad volume, mixer and master all follow fader positions."),
     ("filter", COLORS[1], "Filters on every pad", "Add a low-pass or high-pass filter to any pad."),
@@ -123,7 +123,7 @@ def home():
 <a class="btn btn-lg" href="{REPO}" rel="noopener">{GH_ICON} View on GitHub</a>
 </div>
 <p class="fine">macOS, Windows and Linux &middot; No account &middot; MP3, WAV, OGG and FLAC</p>
-<p class="fine">PadVibe 2.0 is in preview. <a href="#v2">See what is coming</a>.</p>
+<p class="fine note">PadVibe 2.0 is in preview. <a href="#v2">See what is coming</a>.</p>
 </div>
 <div class="padbox" role="group" aria-label="Try the pads">
 <div class="padbox-head"><strong>Try it</strong><span>Click the pads, or press the keys shown</span></div>
@@ -153,9 +153,9 @@ def home():
 
 <section class="section v2" id="v2"><div class="container">
 <div class="section-head"><span class="eyebrow">2.0 preview <span class="tag">Not released yet</span></span><h2>What is coming in PadVibe 2.0</h2>
-<p>PadVibe 2.0 is a full rewrite as one native app. The download is still 1.10 until 2.0 ships. Everything below is in the preview you can see in the screenshots on this site.</p></div>
+<p>PadVibe 2.0 is a full rewrite as one native app. The download is still 1.10 until 2.0 ships. The app screenshots on this page show the 2.0 preview.</p></div>
 <div class="grid g3">{v2_html}</div>
-<p class="fine" style="margin-top:20px">Your pads, banks, faders, settings and sample library carry over automatically. Per-pad audio device choices have to be selected once again. 2.0 is planned for Mac (Intel and Apple Silicon), Windows and Linux, and stays free and open source. <a href="/changelog/#v2-0-0">Read the 2.0 notes</a>.</p>
+<p class="fine note" style="margin-top:20px">Your pads, banks, faders, settings and sample library carry over automatically. Per-pad audio device choices have to be selected once again. 2.0 is planned for Mac (Intel and Apple Silicon), Windows and Linux, and stays free and open source. <a href="/changelog/#v2-0-0">Read the 2.0 notes</a>.</p>
 </div></section>
 
 <section class="section"><div class="container">
@@ -227,9 +227,9 @@ def features():
 <section class="page-hero"><div class="container">{crumbs(("Home", "/"), ("Features", None))}
 <h1>Features</h1>
 <p class="lead">PadVibe is a pad-based soundboard with the controls live audio work needs: fast playback, hardware control, routing and an API.</p></div></section>
-<section class="section" style="padding-bottom:0"><div class="narrow"><div class="callout warn"><strong>PadVibe 2.0 is in preview.</strong> It is not released yet and the download is still 1.10. The screenshots on this site show the 2.0 preview. The 2.0 changes are listed first; the rest of this page covers the features of the current release that carry over.</div></div></section>
+<section class="section" style="padding-bottom:0"><div class="narrow"><div class="callout warn"><strong>PadVibe 2.0 is in preview.</strong> It is not released yet and the download is still 1.10. The app screenshots on this page show the 2.0 preview. The 2.0 changes are listed first; the rest of this page covers the features of the current release that carry over.</div></div></section>
 {block("2.0 preview", "What is coming in PadVibe 2.0", "A full rewrite as one native app, with the same pads, banks, MIDI mapping and local API. Your pads, banks, faders, settings and sample library carry over automatically. Per-pad audio device choices have to be selected once again.", [
-        "<strong>One native app</strong> built with Tauri 2 and Rust: no helper process, and a faster start.",
+        "<strong>One native app</strong> built with Tauri 2 and Rust: no helper process, and it starts in well under a second.",
         "<strong>A real-time-safe audio engine</strong> with one mixer stream per output device, true master-bus meters and a soft limiter.",
         "<strong>Analog-style faders</strong>: audio taper and smooth level changes, even when driven by MIDI. Pad volume, mixer faders and master all follow fader positions.",
         "<strong>Per-pad low-pass and high-pass filters.</strong>",
@@ -509,7 +509,8 @@ curl http://localhost:9696/stop_all</code></pre></div>
 <h2>Under the hood</h2>
 <p>PadVibe 1.10 is a Flutter app. Audio and MIDI run in a separate Python process that the app starts and supervises, and the two talk over a local WebSocket. The code is on <a href="{REPO}" rel="noopener">GitHub</a>. Bug reports and pull requests are welcome.</p>
 <h2>What changes in 2.0</h2>
-<p>PadVibe 2.0 is in preview and not released yet. It is a single native app (Tauri 2 and Rust) with no helper process. The endpoints, the webhook and the timer socket stay the same, with two differences to know about. Volumes are fader positions with an audio taper, so <code>0.5</code> is quieter than it was in 1.10 (about -18 dB, where a linear 0.5 is about -6 dB). Out-of-range indexes return a <code>400</code> error, and a paused pad reports <code>paused</code>.</p>
+<p>PadVibe 2.0 is in preview and not released yet. It is a single native app (Tauri 2 and Rust) with no helper process. The endpoints, the webhook and the timer socket stay the same, with a few small differences, including:</p>
+<ul><li>Volumes are fader positions with an audio taper, so <code>0.5</code> is quieter than it was in 1.10 (about -18 dB, where a linear 0.5 is about -6 dB).</li><li>An out-of-range pad, tab or fader index returns a <code>400</code> error, including <code>/groups/{{index}}/switch</code>.</li><li>A paused pad reports <code>paused</code>, and <code>duration_seconds</code> is always filled from the decoded file.</li><li><code>/audio/devices</code> reports the real system default in <code>is_default</code>.</li><li><code>/state</code> gains <code>global.midi_device</code>.</li></ul>
 </div></section>{cta_band("Build something with it", "Found something missing from the API? Open an issue and tell us what you are building.")}'''
     return page("/developers/", "PadVibe Local API: Control Your Soundboard Over HTTP",
                 "Documentation for PadVibe's local HTTP API, webhook, WebSocket timer and OBS timer overlay. Trigger pads and read state from any tool.",
@@ -522,7 +523,7 @@ curl http://localhost:9696/stop_all</code></pre></div>
 RELEASES = [
     ("2.0.0 (preview)", "Coming soon", [
         "Preview: 2.0 is not released yet and the download is still 1.10. These notes will be updated when it ships.",
-        "A full rewrite as one native app (Tauri 2 and Rust). There is no helper process, and it starts faster.",
+        "A full rewrite as one native app (Tauri 2 and Rust). There is no helper process, and it starts in well under a second.",
         "A real-time-safe audio engine with one mixer stream per output device, true master-bus meters and a soft limiter. Many pads playing at once may limit differently from 1.10.",
         "Analog-style faders: audio taper and smooth level changes, even when driven by MIDI. Pad volume, mixer faders and master all follow fader positions. Existing volumes are converted so pads keep the loudness they had.",
         "Per-pad low-pass and high-pass filters.",
@@ -532,7 +533,7 @@ RELEASES = [
         "An always-on-top timer window, alongside the OBS timer overlay page.",
         "Pad, tab and fader names in any script: Malayalam, Hindi, Arabic and emoji render correctly.",
         "MIDI devices appear without pressing Refresh, and the selected device reconnects at startup. MIDI learn keeps the RODECaster Pro trigger scheme.",
-        "The local HTTP API and webhook stay the same, apart from volumes now being fader positions, out-of-range indexes returning an error and paused pads reporting <code>paused</code>.",
+        "The local HTTP API and webhook stay the same, with a few small differences, including: volumes are fader positions, out-of-range indexes return a <code>400</code> error, paused pads report <code>paused</code>, <code>duration_seconds</code> is always filled, <code>/audio/devices</code> reports the real system default and <code>/state</code> gains <code>global.midi_device</code>.",
         "Builds for macOS (Apple Silicon and Intel), Windows and Linux. Free and open source.",
         "Upgrading: your pads, banks, faders, settings and sample library carry over automatically, and the database is backed up first. Per-pad audio device choices have to be selected once again.",
     ]),
