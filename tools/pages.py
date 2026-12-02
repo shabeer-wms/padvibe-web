@@ -255,6 +255,12 @@ def features():
         "<strong>Channel mapping</strong> for interfaces with more than two outputs.",
         "<strong>Virtual devices</strong> such as BlackHole or VB-Cable let you feed PadVibe into OBS, Zoom or a DAW.",
         "If a device changes while the app is open, PadVibe re-resolves it and falls back to your system default instead of going silent."])}
+{block("Broadcast", "Go on air straight from PadVibe", "PadVibe 2.0 can mix pads, music decks and live inputs into one on-air Program mix and stream it to your station server. No separate encoder or audio router is needed. This is part of the preview and has not been tested on every server.", [
+        "<strong>Streams to LibreTime, AirTime and Icecast</strong> as MP3 or Ogg Opus, with presets for the LibreTime main and show inputs. The stream password is kept in your system keychain.",
+        "<strong>Only what you choose goes to air</strong>: a pad reaches the stream only when its On air switch is on. Going live is always an explicit click.",
+        "<strong>Live inputs</strong>: pick a microphone, mixer feed or Dante receive channels, with a fader, mute, monitor and talkover ducking for each.",
+        "<strong>Deck player window</strong> with playlists, a crossfader, auto-next and a cue output for headphones.",
+        "<strong>Broadcast window</strong> with on-air meters, bitrate, listeners, delay and a log, and a stream that reconnects by itself if the connection drops."])}
 {block("Show tools", "Built for running a show", "A few small things make a big difference when you are live.", [
         "<strong>Tabs</strong> for scenes, episodes or segments, each with its own pads.",
         "<strong>Countdown timer</strong> that shows how much of the playing audio is left, with a detachable floating window.",
@@ -534,6 +540,7 @@ RELEASES = [
         "Pad, tab and fader names in any script: Malayalam, Hindi, Arabic and emoji render correctly.",
         "MIDI devices appear without pressing Refresh, and the selected device reconnects at startup. MIDI learn keeps the RODECaster Pro trigger scheme.",
         "The local HTTP API and webhook stay the same, with a few small differences, including: volumes are fader positions, out-of-range indexes return a <code>400</code> error, paused pads report <code>paused</code>, <code>duration_seconds</code> is always filled, <code>/audio/devices</code> reports the real system default and <code>/state</code> gains <code>global.midi_device</code>.",
+        "Broadcast: stream the on-air Program mix straight to LibreTime, AirTime or Icecast (MP3 or Ogg Opus), with live input channels, talkover ducking, a deck player with playlists and crossfade, and automatic reconnect. Pads go to air only when their On air switch is on.",
         "Builds for macOS (Apple Silicon and Intel), Windows and Linux. Free and open source.",
         "Upgrading: your pads, banks, faders, settings and sample library carry over automatically, and the database is backed up first. Per-pad audio device choices have to be selected once again.",
     ]),
